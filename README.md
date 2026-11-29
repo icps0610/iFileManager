@@ -1,10 +1,10 @@
 # iFileManager
 
-版本：0.9.2
+版本：0.9.3
 
 Windows 雙窗格檔案管理工具，介面為繁體中文。
 
-<img width="1431" height="844" alt="iFileManager 截圖" src="https://github.com/user-attachments/assets/e90770fd-5db3-456c-91f8-d9e0e77ad6bc" />
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/d5400666-3d14-45b4-8b83-b32c0f820406" />
 
 ## 系統需求
 - Windows 10 以上
