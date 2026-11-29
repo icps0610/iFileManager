@@ -20,6 +20,8 @@ type App struct {
 	ctx    context.Context
 	mu     sync.Mutex
 	cancel context.CancelFunc // 目前進行中的複製／移動／刪除
+	wsMu   sync.Mutex
+	ws     winState // 視窗大小／位置／深淺色，關閉時寫回 window.json
 }
 
 // BootInfo 是前端啟動時需要的環境資訊。

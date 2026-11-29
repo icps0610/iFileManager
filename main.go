@@ -7,6 +7,7 @@ import (
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	"github.com/wailsapp/wails/v2/pkg/options/windows"
 )
 
 //go:embed all:frontend/dist
@@ -21,16 +22,27 @@ func printError(err error) {
 func main() {
 	initLog()
 	app := NewApp()
+	ws := loadWinState()
+	app.ws = ws
+	startState := options.Normal
+	if ws.Max {
+		startState = options.Maximised
+	}
 
 	err := wails.Run(&options.App{
 		Title:            "iFileManager",
-		Width:            1440,
-		Height:           860,
+		Width:            ws.Width,
+		Height:           ws.Height,
 		MinWidth:         980,
 		MinHeight:        600,
 		AssetServer:      &assetserver.Options{Assets: assets},
-		BackgroundColour: &options.RGBA{R: 238, G: 240, B: 244, A: 255},
+		BackgroundColour: themeBg(ws.Dark),
+		WindowStartState: startState,
+		StartHidden:      ws.HasPos && !ws.Max, // 有記住位置時先隱藏，domReady 移到原位置後再顯示
+		Windows:          &windows.Options{Theme: themeOf(ws.Dark)},
 		OnStartup:        app.startup,
+		OnDomReady:       app.domReady,
+		OnBeforeClose:    app.beforeClose,
 		Bind:             []interface{}{app},
 	})
 	if err != nil {

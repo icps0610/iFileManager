@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-chcp 65001 >nul
+go env -w GOOS=windows GOARCH=amd64 CGO_ENABLED=1
 cd /d "%~dp0"
 
 echo [資訊] iFileManager 建置腳本

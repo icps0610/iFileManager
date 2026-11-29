@@ -204,7 +204,7 @@ func CheckConflicts(srcs []string, dstDir string) ConflictInfo {
 	return ci
 }
 
-// uniqueName 產生不與現有項目衝突的名稱：「名稱_BK1.ext」、「名稱_BK2.ext」…（資料夾為「名稱_BK1」）
+// uniqueName 產生不與現有項目衝突的名稱：「名稱_bk1.ext」、「名稱_bk2.ext」…（資料夾為「名稱_bk1」）
 func uniqueName(path string, isDir bool) string {
 	dir, name := filepath.Dir(path), filepath.Base(path)
 	ext := ""
@@ -216,7 +216,7 @@ func uniqueName(path string, isDir bool) string {
 	}
 	base := strings.TrimSuffix(name, ext)
 	for i := 1; ; i++ {
-		cand := filepath.Join(dir, fmt.Sprintf("%s_BK%d%s", base, i, ext))
+		cand := filepath.Join(dir, fmt.Sprintf("%s_bk%d%s", base, i, ext))
 		if !exists(cand) {
 			return cand
 		}

@@ -39,7 +39,7 @@ async function waitForApi() {
 /* ---------- 狀態與設定 ---------- */
 const LS_KEY = 'fm.v1';
 const S = {
-  set: { fontSize: 18, dark: false, dual: false, vertical: false, hidden: false, closed: {}, split: 0.5 },   // vertical：第二窗格上下排列（false＝左右）
+  set: { fontSize: 18, dark: true, dual: false, vertical: false, hidden: false, closed: {}, split: 0.5 },   // vertical：第二窗格上下排列（false＝左右）
     // split：左窗格佔的寬度比例（欄位顯示與檔名欄寬度是每個窗格各自的設定，存在 panes[i]）
   panes: [],
   active: 0,
@@ -53,19 +53,19 @@ const S = {
 function loadPrefs() {
   try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) { return {}; }
 }
-let saveTimer = 0;
+// 設定一改就立即寫入（不延遲），避免改完馬上關閉視窗時來不及儲存
 function savePrefs() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    try {
-      localStorage.setItem(LS_KEY, JSON.stringify({
-        set: S.set,
-        active: S.active,
-        panes: S.panes.map(p => ({ ti: p.ti, tabs: p.tabs.map(t => ({ path: t.path, sort: t.sort })), cols: p.cols, nameW: p.nameW })),
-      }));
-    } catch (e) { /* 儲存失敗不影響使用 */ }
-  }, 300);
+  if (!S.panes.length) return;          // 啟動完成前不寫，避免用空的窗格資料蓋掉上次的設定
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      set: S.set,
+      active: S.active,
+      panes: S.panes.map(p => ({ ti: p.ti, tabs: p.tabs.map(t => ({ path: t.path, sort: t.sort })), cols: p.cols, nameW: p.nameW })),
+    }));
+  } catch (e) { console.error('[設定] 儲存失敗', e); }
 }
+window.addEventListener('pagehide', savePrefs);
+window.addEventListener('beforeunload', savePrefs);
 
 const tabOf = p => p.tabs[p.ti];
 const curPane = () => S.panes[S.active];
@@ -354,8 +354,9 @@ function buildPane(idx) {
   dom.filter = el('input', { class: 'filter', type: 'text', placeholder: '篩選名稱…', 'aria-label': '篩選名稱', spellcheck: 'false', hidden: true });
   // 篩選框預設隱藏，按這個鈕（或 Ctrl+F）才彈出
   dom.fbtn = el('button', { class: 'fbtn', type: 'button', title: '篩選名稱（Ctrl+F）', 'aria-label': '篩選名稱', 'aria-expanded': 'false', tabindex: '-1' });
-  dom.fbtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  dom.fbtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="currentColor"/><circle cx="10" cy="10" r="4.2" fill="var(--pane)"/><path d="M14.6 13.2l6.2 6.2a1.4 1.4 0 0 1-2 2l-6.2-6.2z" fill="currentColor"/></svg>';
   dom.head = el('div', { class: 'colhead' },
+    el('span', { class: 'ln' }),
     el('span', { class: 'ico' }),
     el('span', { class: 'nm' }, el('button', { 'data-sort': 'name' }, '名稱'),
       el('span', { class: 'nmgrip', title: '拖曳調整檔名欄寬度（雙擊還原）', 'aria-hidden': 'true' })),
@@ -696,7 +697,7 @@ function isCut(t, e) {
 
 function rowClass(pane, t, i) {
   const e = t.view[i];
-  return 'row' + (t.sel.has(e.name) ? ' sel' : '') + (i === t.cursor ? ' cursor' : '') + (isCut(t, e) ? ' cut' : '') + (e.hidden ? ' hid' : '');
+  return 'row' + (t.sel.has(e.name) ? ' sel' : '') + (i === t.cursor ? ' cursor' : '') + (isCut(t, e) ? ' cut' : '') + (e.hidden ? ' hid' : '') + (e.isDir && t.path !== '' ? ' isdir' : '');
 }
 
 function renderRows(pane) {
@@ -710,7 +711,7 @@ function renderRows(pane) {
     const e = t.view[i];
     const [cls, svg] = iconOf(t, e);
     html += `<div class="${rowClass(pane, t, i)}" style="top:${i * h}px" data-i="${i}" draggable="${t.path === '' ? 'false' : 'true'}">` +
-      `<span class="ico ${cls}">${svg}</span>` +
+      `<span class="ln">${i + 1}</span><span class="ico ${cls}">${svg}</span>` +
       `<span class="nm" title="${esc(displayName(t, e))}">${esc(displayName(t, e))}</span>` +
       `<span class="dt" title="${t.path === '' ? '' : fmtDate(e.mod)}">${t.path === '' || !e.mod ? '' : `${fmtDateParts(e.mod)[0]}<span class="tm"> ${fmtDateParts(e.mod)[1]}</span>`}</span>` +
       `<span class="sz">${e.isDir ? (dirSizeOf(t, e) != null ? fmtSize(dirSizeOf(t, e)) : '') : fmtSize(e.size)}</span></div>`;
@@ -1876,6 +1877,9 @@ function toggleCol(pane, key) {
 }
 function applyTheme() {
   document.documentElement.dataset.theme = S.set.dark ? 'dark' : 'light';
+  // 讓視窗標題列與底色跟介面同一個主題（後端也會記住，下次啟動直接用對的顏色）
+  const A = window.go && window.go.main && window.go.main.App;
+  if (A && A.SetTheme) A.SetTheme(!!S.set.dark).catch(e => console.error('[主題] 同步標題列失敗', e));
 }
 
 function selKey(t) { return t.path + '|' + [...t.sel].sort().join('|'); }
@@ -2201,7 +2205,6 @@ function showHelp() {
 async function init() {
   const prefs = loadPrefs();
   if (prefs.set) S.set = { ...S.set, ...prefs.set };
-  S.set.dual = false;          // 每次啟動都只顯示一個窗格，需要時再按「＋ 第二窗格」開啟（第二窗格的分頁、欄位設定仍會保留）
   const oldCols = S.set.cols, oldNameW = S.set.nameW;     // 舊版是兩窗格共用的設定：當成兩邊的預設值後移除
   delete S.set.cols; delete S.set.nameW; delete S.set.nativeDrag;   // nativeDrag：已移除的「拖到其他程式」開關
   applyTheme(); applyFont();
@@ -2210,6 +2213,7 @@ async function init() {
     document.body.textContent = '無法連線到後端（找不到 window.go）。請以 iFileManager.exe 開啟。';
     return;
   }
+  applyTheme();                // 後端就緒後再套一次，同步標題列顏色
   if (window.runtime && window.runtime.EventsOn) {
     window.runtime.EventsOn('op:progress', p => { if (onProgress) onProgress(p); });
     window.runtime.EventsOn('drives:changed', onDrivesChanged);
@@ -2235,7 +2239,7 @@ async function init() {
     host.append(pane.dom.root);
     wirePane(pane);
   }
-  S.active = 0;               // 單窗格啟動時固定顯示左窗格
+  S.active = S.set.dual && prefs.active === 1 ? 1 : 0;   // 還原上次作用中的窗格；單窗格時固定顯示左窗格
   host.insertBefore(buildSplitter(), S.panes[1].dom.root);
   applySplit();
 

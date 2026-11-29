@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-TW" data-theme="light">
+<html lang="zh-Hant-TW" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,7 +20,7 @@
     <div class="brandrow">
       <div class="brand">iFileManager</div>
       <!-- 重新整理：重新讀取磁碟、快速存取與所有窗格的檔案清單 -->
-      <button class="iconbtn" id="b-reload" data-act="reloadAll" type="button" title="重新整理（磁碟、快速存取與檔案清單）" aria-label="重新整理"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="iconbtn" id="b-reload" data-act="reloadAll" type="button" title="重新整理（磁碟、快速存取與檔案清單）" aria-label="重新整理"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg></button>
     </div>
     <!-- 設定：原本「檢視」區塊的功能都收在這個下拉面板裡 -->
     <button class="setbtn" id="b-settings" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="settingsPanel">⚙ 設定</button>
@@ -51,7 +51,7 @@
       <span class="qhead">
         <button class="subhead fold" type="button" id="quickHead" data-fold="quick" aria-controls="quick" aria-expanded="true">快速存取</button>
         <!-- 編輯快速存取：拖曳排序、移除，按「完成」後同步到 Windows -->
-        <button class="qedit" type="button" id="b-qaEdit" data-act="qaEdit" title="編輯快速存取（拖曳排序、移除）" aria-label="編輯快速存取"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <button class="qedit" type="button" id="b-qaEdit" data-act="qaEdit" title="編輯快速存取（拖曳排序、移除）" aria-label="編輯快速存取"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button>
       </span>
       <span class="qeditbar" id="qaEditBar" hidden>
         <button class="link" type="button" data-act="qaCancel">取消</button>
