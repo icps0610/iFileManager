@@ -541,7 +541,6 @@ body { line-height: 1.4; }
 /* 右側面板 */
 #side { background: var(--bg); padding: .9rem 1rem; gap: .8rem; }
 .brand { font-family: var(--mono); font-weight: 700; color: var(--text); }
-.brand::first-letter { color: var(--accent); }
 .iconbtn { border-radius: var(--radius); }
 .setbtn { border-radius: var(--radius); background: transparent; border-color: var(--line); color: var(--muted); font-weight: 600; font-family: var(--ui); }
 .setbtn:hover, .setbtn.on { color: var(--accent); border-color: var(--accent); }

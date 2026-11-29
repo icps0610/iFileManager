@@ -47,6 +47,8 @@ export function Reveal(arg1:string):Promise<void>;
 
 export function SetClipboard(arg1:Array<string>,arg2:boolean):Promise<void>;
 
+export function SetTheme(arg1:boolean):Promise<void>;
+
 export function ShellMenu(arg1:string,arg2:Array<string>,arg3:boolean):Promise<string>;
 
 export function StartDrag(arg1:Array<string>):Promise<string>;
